@@ -8,11 +8,27 @@ export interface UserInput {
   birthDate: string; // YYYY-MM-DD
 }
 
+// claude-sonnet-4-6 pricing (USD per 1M tokens)
+const PRICE_INPUT_PER_M = 3.0;
+const PRICE_OUTPUT_PER_M = 15.0;
+
+export interface TokenUsage {
+  totalInputTokens: number;
+  totalOutputTokens: number;
+  estimatedCostUSD: number;
+  breakdown: {
+    pronunciation: { inputTokens: number; outputTokens: number };
+    saju: { inputTokens: number; outputTokens: number };
+    nameComposer: { inputTokens: number; outputTokens: number };
+  };
+}
+
 export interface OrchestratorResult {
   input: UserInput;
   pronunciationResult: PronunciationResult;
   sajuResult: SajuResult;
   finalRecommendations: ComposerResult;
+  tokenUsage: TokenUsage;
 }
 
 export async function generateKoreanName(
@@ -31,10 +47,38 @@ export async function generateKoreanName(
     input.gender
   );
 
+  const totalInputTokens =
+    pronunciationResult.usage.inputTokens +
+    sajuResult.usage.inputTokens +
+    finalRecommendations.usage.inputTokens;
+  const totalOutputTokens =
+    pronunciationResult.usage.outputTokens +
+    sajuResult.usage.outputTokens +
+    finalRecommendations.usage.outputTokens;
+  const estimatedCostUSD =
+    (totalInputTokens / 1_000_000) * PRICE_INPUT_PER_M +
+    (totalOutputTokens / 1_000_000) * PRICE_OUTPUT_PER_M;
+
+  const tokenUsage: TokenUsage = {
+    totalInputTokens,
+    totalOutputTokens,
+    estimatedCostUSD,
+    breakdown: {
+      pronunciation: pronunciationResult.usage,
+      saju: sajuResult.usage,
+      nameComposer: finalRecommendations.usage,
+    },
+  };
+
+  console.log(
+    `[Cost] Input: ${totalInputTokens} tokens | Output: ${totalOutputTokens} tokens | Est. cost: $${estimatedCostUSD.toFixed(5)}`
+  );
+
   return {
     input,
     pronunciationResult,
     sajuResult,
     finalRecommendations,
+    tokenUsage,
   };
 }

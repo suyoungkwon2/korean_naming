@@ -6,6 +6,7 @@ export interface PronunciationResult {
   originalName: string;
   phoneticAnalysis: string;
   koreanCandidates: string[];
+  usage: { inputTokens: number; outputTokens: number };
 }
 
 export async function analyzePronunciation(
@@ -39,5 +40,12 @@ Rules:
 
   const text =
     message.content[0].type === "text" ? message.content[0].text : "";
-  return JSON.parse(text) as PronunciationResult;
+  const parsed = JSON.parse(text);
+  return {
+    ...parsed,
+    usage: {
+      inputTokens: message.usage.input_tokens,
+      outputTokens: message.usage.output_tokens,
+    },
+  };
 }

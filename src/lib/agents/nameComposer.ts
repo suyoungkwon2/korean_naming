@@ -15,6 +15,7 @@ export interface NameRecommendation {
 
 export interface ComposerResult {
   recommendations: NameRecommendation[];
+  usage: { inputTokens: number; outputTokens: number };
 }
 
 export async function composeName(
@@ -71,5 +72,12 @@ Return only valid JSON, no extra text`,
 
   const text =
     message.content[0].type === "text" ? message.content[0].text : "";
-  return JSON.parse(text) as ComposerResult;
+  const parsed = JSON.parse(text);
+  return {
+    ...parsed,
+    usage: {
+      inputTokens: message.usage.input_tokens,
+      outputTokens: message.usage.output_tokens,
+    },
+  };
 }

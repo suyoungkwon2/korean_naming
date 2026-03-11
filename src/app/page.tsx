@@ -149,11 +149,27 @@ export default function Home() {
             ))}
 
             <div className="bg-white rounded-2xl shadow p-4 mt-4 text-sm text-gray-500">
-              <p>
+              <p className="mb-2">
                 <span className="font-semibold">사주 insight:</span>{" "}
                 {result.sajuResult.fourPillars} — Needed element:{" "}
                 {result.sajuResult.neededElement}
               </p>
+              <div className="border-t pt-2 mt-2 font-mono text-xs text-gray-400 space-y-1">
+                <p className="font-semibold text-gray-500">API Usage</p>
+                <p>Input tokens: {result.tokenUsage.totalInputTokens.toLocaleString()}</p>
+                <p>Output tokens: {result.tokenUsage.totalOutputTokens.toLocaleString()}</p>
+                <p className="text-green-600 font-semibold">
+                  Est. cost: ${result.tokenUsage.estimatedCostUSD.toFixed(5)} USD
+                </p>
+                <details className="mt-1">
+                  <summary className="cursor-pointer hover:text-gray-600">Breakdown</summary>
+                  <div className="mt-1 space-y-1 pl-2">
+                    <p>Pronunciation: {result.tokenUsage.breakdown.pronunciation.inputTokens}↑ / {result.tokenUsage.breakdown.pronunciation.outputTokens}↓</p>
+                    <p>Saju: {result.tokenUsage.breakdown.saju.inputTokens}↑ / {result.tokenUsage.breakdown.saju.outputTokens}↓</p>
+                    <p>Name Composer: {result.tokenUsage.breakdown.nameComposer.inputTokens}↑ / {result.tokenUsage.breakdown.nameComposer.outputTokens}↓</p>
+                  </div>
+                </details>
+              </div>
             </div>
           </div>
         )}
