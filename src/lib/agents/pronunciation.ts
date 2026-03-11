@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { parseJsonResponse } from "./parseJson";
 
 const client = new Anthropic();
 
@@ -40,7 +41,7 @@ Rules:
 
   const text =
     message.content[0].type === "text" ? message.content[0].text : "";
-  const parsed = JSON.parse(text);
+  const parsed = parseJsonResponse<PronunciationResult>(text);
   return {
     ...parsed,
     usage: {

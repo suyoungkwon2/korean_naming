@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { parseJsonResponse } from "./parseJson";
 
 const client = new Anthropic();
 
@@ -49,7 +50,7 @@ Return only valid JSON, no extra text`,
 
   const text =
     message.content[0].type === "text" ? message.content[0].text : "";
-  const parsed = JSON.parse(text);
+  const parsed = parseJsonResponse<SajuResult>(text);
   return {
     ...parsed,
     usage: {

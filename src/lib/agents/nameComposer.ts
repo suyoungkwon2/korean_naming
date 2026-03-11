@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { parseJsonResponse } from "./parseJson";
 import { PronunciationResult } from "./pronunciation";
 import { SajuResult } from "./saju";
 
@@ -72,7 +73,7 @@ Return only valid JSON, no extra text`,
 
   const text =
     message.content[0].type === "text" ? message.content[0].text : "";
-  const parsed = JSON.parse(text);
+  const parsed = parseJsonResponse<ComposerResult>(text);
   return {
     ...parsed,
     usage: {
